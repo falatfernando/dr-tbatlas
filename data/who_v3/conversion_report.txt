@@ -1,0 +1,237 @@
+WHO catalogue, third edition: conversion report
+Workbook: B09960-eng.xlsx
+
+Graded rows (drug x variant): 64710
+Distinct variants: 41228
+Variants with genomic positions: 41187
+  positions from reference/alternative bases (none in the catalogue): 18
+Variants with reference/alternative bases: 41017
+  from the second-edition table: 29167
+  derived from H37Rv: 11850
+Variants without reference/alternative bases: 211
+
+Check of the derivation on variants the second edition covers
+  derived and compared: 28791
+  every derived allele is in the second-edition table: 27936
+  consistent with longer or fewer alleles listed in 2023: 855
+  disagree: 0
+  not derivable (protein indels, aggregates, start/stop codons): 376
+
+Gene extents: catalogue vs annotation
+  alr (Rv3423c): catalogue 3840194-3841348, annotation 3840194-3841420
+
+Disagreements with the second edition
+  none
+
+Variants left without reference/alternative bases
+  PPE35_LoF: not a c. or n. change
+  PPE35_deletion: not a c. or n. change
+  PPE35_p.0?: not a single amino acid substitution
+  PPE35_p.Asn681_Gly707delinsSer: not a single amino acid substitution
+  PPE35_p.Gly430_Asn439del: not a single amino acid substitution
+  PPE35_p.Gly910_Phe953del: not a single amino acid substitution
+  PPE35_p.Ser244_Gly288del: not a single amino acid substitution
+  PPE35_p.Val92_Pro107del: not a single amino acid substitution
+  RRDR: gene RRDR not found
+  Rv0010c_LoF: not a c. or n. change
+  Rv0010c_deletion: not a c. or n. change
+  Rv0010c_p.Leu39_Leu101del: not a single amino acid substitution
+  Rv0010c_p.Trp55_Arg56del: not a single amino acid substitution
+  Rv0077c_LoF: not a c. or n. change
+  Rv0077c_deletion: not a c. or n. change
+  Rv0077c_p.Leu115_Ala117delinsPro: not a single amino acid substitution
+  Rv0077c_p.Leu175del: not a single amino acid substitution
+  Rv0077c_p.Met1?: not a single amino acid substitution
+  Rv0077c_p.Ser168_Gln236del: not a single amino acid substitution
+  Rv0077c_p.Ter277Trpext*?: not a single amino acid substitution
+  Rv0077c_p.Thr104delinsAlaAsp: not a single amino acid substitution
+  Rv0078_LoF: not a c. or n. change
+  Rv0078_deletion: not a c. or n. change
+  Rv0078_p.Met1?: not a single amino acid substitution
+  Rv0565c_LoF: not a c. or n. change
+  Rv0565c_c.1178_*1161del: unsupported notation
+  Rv0565c_p.0?: not a single amino acid substitution
+  Rv0565c_p.Cys387_Val388del: not a single amino acid substitution
+  Rv0678_p.Val20_Pro48delinsAla: not a single amino acid substitution
+  Rv1129c_LoF: not a c. or n. change
+  Rv1129c_p.Ala130dup: not a single amino acid substitution
+  Rv1129c_p.Arg138dup: not a single amino acid substitution
+  Rv1129c_p.Arg358dup: not a single amino acid substitution
+  Rv1129c_p.Asn5_Val6insGlySerAsn: not a single amino acid substitution
+  Rv1129c_p.Leu134dup: not a single amino acid substitution
+  Rv1258c_LoF: not a c. or n. change
+  Rv1258c_deletion: not a c. or n. change
+  Rv1258c_p.Ala133del: not a single amino acid substitution
+  Rv1258c_p.Ala153_Val156dup: not a single amino acid substitution
+  Rv1258c_p.Glu243dup: not a single amino acid substitution
+  Rv1258c_p.Gly326_Tyr334del: not a single amino acid substitution
+  Rv1258c_p.Phe380_Ala382del: not a single amino acid substitution
+  Rv1258c_p.Pro330_Ile331del: not a single amino acid substitution
+  Rv1453_LoF: not a c. or n. change
+  Rv1453_c.1262_*3delGTTAGCAA: unsupported notation
+  Rv1979c_LoF: not a c. or n. change
+  Rv1979c_deletion: not a c. or n. change
+  Rv1979c_p.Ala283_Ser285delinsVal: not a single amino acid substitution
+  Rv2073c_LoF: not a c. or n. change
+  Rv2073c_deletion: not a c. or n. change
+  Rv2073c_p.Glu21_Arg24del: not a single amino acid substitution
+  Rv2073c_p.Gly19_Glu21del: not a single amino acid substitution
+  Rv2073c_p.Tyr115del: not a single amino acid substitution
+  Rv2477c_LoF: not a c. or n. change
+  Rv2477c_p.Val368_Gly369insThrIleVal: not a single amino acid substitution
+  Rv2680_LoF: not a c. or n. change
+  Rv2681_LoF: not a c. or n. change
+  Rv2752c_LoF: not a c. or n. change
+  Rv2752c_deletion: not a c. or n. change
+  Rv2752c_p.Gly231_Val233del: not a single amino acid substitution
+  Rv2752c_p.Lys115_Cys116insTer: not a single amino acid substitution
+  Rv2752c_p.Met312_Val363del: not a single amino acid substitution
+  Rv2752c_p.Val103dup: not a single amino acid substitution
+  Rv2752c_p.Val457_Asp459del: not a single amino acid substitution
+  Rv3083_LoF: not a c. or n. change
+  Rv3083_deletion: not a c. or n. change
+  Rv3083_p.Met1?: not a single amino acid substitution
+  Rv3083_p.Phe48_Asp56del: not a single amino acid substitution
+  Rv3083_p.Ser215del: not a single amino acid substitution
+  Rv3236c_LoF: not a c. or n. change
+  Rv3236c_deletion: not a c. or n. change
+  Rv3236c_p.0?: not a single amino acid substitution
+  Rv3236c_p.Ter386Gluext*?: not a single amino acid substitution
+  Rv3236c_p.Val382del: not a single amino acid substitution
+  aftB_LoF: not a c. or n. change
+  ahpC_LoF: not a c. or n. change
+  ahpC_deletion: not a c. or n. change
+  ahpC_p.0?: not a single amino acid substitution
+  ald_LoF: not a c. or n. change
+  ald_deletion: not a c. or n. change
+  ald_p.0?: not a single amino acid substitution
+  ald_p.Ala123_Asp124del: not a single amino acid substitution
+  alr_c.-57G>T: derived positions [3841405] not in catalogue [3841406]
+  bacA_LoF: not a c. or n. change
+  bacA_deletion: not a c. or n. change
+  bacA_p.Leu551dup: not a single amino acid substitution
+  cycA_LoF: not a c. or n. change
+  cycA_p.Glu436_Thr437dup: not a single amino acid substitution
+  ddn_deletion: not a c. or n. change
+  ddn_p.0?: not a single amino acid substitution
+  ddn_p.Asn95_Gln101del: not a single amino acid substitution
+  dnaA_LoF: not a c. or n. change
+  dnaA_p.Pro119_Ser149del: not a single amino acid substitution
+  eis_deletion: not a c. or n. change
+  embA_LoF: not a c. or n. change
+  embA_p.Pro455_Ala457del: not a single amino acid substitution
+  embA_p.Pro763_Leu764del: not a single amino acid substitution
+  embB_p.Ala388del: not a single amino acid substitution
+  embB_p.Asn886_Tyr892del: not a single amino acid substitution
+  embB_p.Ser6_Gly25del: not a single amino acid substitution
+  embB_p.Thr498dup: not a single amino acid substitution
+  embB_p.Thr850del: not a single amino acid substitution
+  embB_p.Val98del: not a single amino acid substitution
+  embC_p.Asp686_Gly687del: not a single amino acid substitution
+  embC_p.Leu106del: not a single amino acid substitution
+  embR_LoF: not a c. or n. change
+  embR_deletion: not a c. or n. change
+  embR_p.0?: not a single amino acid substitution
+  embR_p.Arg114_Ter389del: not a single amino acid substitution
+  embR_p.Arg91_Val93del: not a single amino acid substitution
+  embR_p.Ser104_Ile105insLeuSer: not a single amino acid substitution
+  embR_p.Ter389Glnext*?: not a single amino acid substitution
+  ethA_deletion: not a c. or n. change
+  ethA_p.0?: not a single amino acid substitution
+  ethA_p.Arg404_Met409delinsLeu: not a single amino acid substitution
+  ethA_p.Asp290_Ile317del: not a single amino acid substitution
+  ethA_p.Cys403_Val439del: not a single amino acid substitution
+  ethA_p.Glu318_Phe320del: not a single amino acid substitution
+  ethA_p.Glu83_Leu301del: not a single amino acid substitution
+  ethA_p.Gly371_Thr383del: not a single amino acid substitution
+  ethA_p.Ile305_Val418del: not a single amino acid substitution
+  ethA_p.Leu47_Asp290del: not a single amino acid substitution
+  ethA_p.Ser329_Gly330delinsCys: not a single amino acid substitution
+  ethA_p.Val384dup: not a single amino acid substitution
+  ethR_LoF: not a c. or n. change
+  ethR_deletion: not a c. or n. change
+  fgd1_deletion: not a c. or n. change
+  gid_p.His48_Arg64del: not a single amino acid substitution
+  glpK_LoF: not a c. or n. change
+  glpK_deletion: not a c. or n. change
+  glpK_p.Gly7_Ala11delinsSer: not a single amino acid substitution
+  gyrA_p.Gly668del: not a single amino acid substitution
+  gyrA_p.Pro621dup: not a single amino acid substitution
+  gyrB_LoF: not a c. or n. change
+  hadA_LoF: not a c. or n. change
+  inhA_p.Ala235dup: not a single amino acid substitution
+  katG_c.2007_*714del: unsupported notation
+  katG_c.794_*907del: unsupported notation
+  katG_deletion: not a c. or n. change
+  katG_p.0?: not a single amino acid substitution
+  katG_p.Ala348delinsProSer: not a single amino acid substitution
+  katG_p.Arg595_Lys600delinsGln: not a single amino acid substitution
+  katG_p.Glu3_His5del: not a single amino acid substitution
+  katG_p.Gly123_Met126del: not a single amino acid substitution
+  katG_p.Gly125_Met126insGlyAlaGlyGlyGly: not a single amino acid substitution
+  katG_p.Gly169dup: not a single amino acid substitution
+  katG_p.His447_Val450del: not a single amino acid substitution
+  katG_p.Met664_Gly665del: not a single amino acid substitution
+  katG_p.Ser482dup: not a single amino acid substitution
+  katG_p.Tyr64dup: not a single amino acid substitution
+  lpqB_LoF: not a c. or n. change
+  lpqB_deletion: not a c. or n. change
+  lpqB_p.0?: not a single amino acid substitution
+  lpqB_p.Met1?: not a single amino acid substitution
+  mmpL5_p.Gln556del: not a single amino acid substitution
+  mmpL5_p.Phe280_Leu281insAlaIlePhe: not a single amino acid substitution
+  mmpL5_p.Val210_Thr213delinsAla: not a single amino acid substitution
+  mmpS5_LoF: not a c. or n. change
+  mshA_LoF: not a c. or n. change
+  mshA_deletion: not a c. or n. change
+  mshA_p.Val459_Ser461delinsAla: not a single amino acid substitution
+  mshC_p.Arg274_Phe275insTrpArg: not a single amino acid substitution
+  mtrA_LoF: not a c. or n. change
+  mtrA_deletion: not a c. or n. change
+  mtrB_LoF: not a c. or n. change
+  mtrB_deletion: not a c. or n. change
+  mtrB_p.Arg13_Arg15del: not a single amino acid substitution
+  nusG_p.Ala171del: not a single amino acid substitution
+  nusG_p.Leu73_Tyr78del: not a single amino acid substitution
+  panD_LoF: not a c. or n. change
+  pepQ_p.Ala90_Val92del: not a single amino acid substitution
+  pncA_deletion: not a c. or n. change
+  pncA_p.Asp129_Val131dup: not a single amino acid substitution
+  pncA_p.Asp166_Thr167delinsVal: not a single amino acid substitution
+  pncA_p.Glu111del: not a single amino acid substitution
+  pncA_p.Gly132dup: not a single amino acid substitution
+  pncA_p.Leu151_Arg154del: not a single amino acid substitution
+  pncA_p.Thr153_Arg154insAlaThr: not a single amino acid substitution
+  pncA_p.Tyr64_Ter187del: not a single amino acid substitution
+  rpoB_p.Ala1138del: not a single amino acid substitution
+  rpoB_p.Asp657del: not a single amino acid substitution
+  rpoB_p.Gln432_Phe433delinsHis: not a single amino acid substitution
+  rpoB_p.Gln432_Phe433delinsLeu: not a single amino acid substitution
+  rpoB_p.Gln436_Asn437delinsHis: not a single amino acid substitution
+  rpoB_p.Glu1147del: not a single amino acid substitution
+  rpoB_p.Met434_Asp435delinsAsn: not a single amino acid substitution
+  rpoB_p.Phe433_Met434del: not a single amino acid substitution
+  rpoB_p.Ser431_Phe433del: not a single amino acid substitution
+  rpoB_p.Tyr572dup: not a single amino acid substitution
+  rpoC_p.Asp192_Ala193del: not a single amino acid substitution
+  rpoC_p.Leu1086_Arg1087del: not a single amino acid substitution
+  rpoC_p.Phe1089_Lys1090del: not a single amino acid substitution
+  rpoC_p.Val1020dup: not a single amino acid substitution
+  rpsA_LoF: not a c. or n. change
+  rpsL_LoF: not a c. or n. change
+  sigE_LoF: not a c. or n. change
+  sigE_p.Asp164_Arg165delinsGlu: not a single amino acid substitution
+  tsnR_LoF: not a c. or n. change
+  tsnR_p.Ala246_Ala247dup: not a single amino acid substitution
+  tsnR_p.Gly31_Leu34del: not a single amino acid substitution
+  ubiA_p.Leu40_Gly42del: not a single amino acid substitution
+  whiB6_LoF: not a c. or n. change
+  whiB6_c.332_*1950del: unsupported notation
+  whiB6_c.332_*2051del: unsupported notation
+  whiB6_deletion: not a c. or n. change
+  whiB6_p.0?: not a single amino acid substitution
+  whiB6_p.Ala63_Arg64insCysAla: not a single amino acid substitution
+  whiB6_p.Arg2_Cys56del: not a single amino acid substitution
+  whiB6_p.Phe90_Ala91del: not a single amino acid substitution
+  whiB7_LoF: not a c. or n. change
+  whiB7_p.Arg85_Pro86del: not a single amino acid substitution

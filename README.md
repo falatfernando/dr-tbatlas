@@ -182,6 +182,7 @@ dr-tbatlas/
 ├── search_utils.py             # Query parsing and mutation normalisation
 ├── data_utils.py               # Data loading and parsing utilities
 ├── coordinate_calculator.py    # Coordinate conversion utilities
+├── who_catalogue_v3.py         # Converts the WHO catalogue third edition into data/who_v3
 ├── requirements.txt            # Python dependencies
 ├── README.md                   # This file
 ├── assets/
@@ -198,8 +199,9 @@ dr-tbatlas/
     ├── tracks/                # Generated at start-up: genome browser tracks and search index
     ├── h37rv.fasta            # Reference sequence
     ├── h37rv.fasta.fai        # FASTA index
-    ├── catalogue_master_file.txt  # Drug resistance catalogue
-    └── genomic_coordinates.txt    # Mutation coordinates
+    ├── catalogue_master_file.txt  # Drug resistance catalogue (second edition)
+    ├── genomic_coordinates.txt    # Mutation coordinates (second edition)
+    └── who_v3/                    # Third edition, made by who_catalogue_v3.py (not yet used by the app)
 ```
 
 ## Data Sources
@@ -207,6 +209,32 @@ dr-tbatlas/
 - **H37Rv Reference Genome**: NC_000962.3
 - **GFF3 Annotation**: RefSeq annotations via NCBI
 - **Drug Resistance Catalogue**: [WHO Catalogue (2023) second edition](https://www.who.int/publications/i/item/9789240082410) for *M. tuberculosis* drug resistance.
+
+### WHO catalogue, third edition
+
+The third edition (WHO IRIS [10665/387952](https://iris.who.int/handle/10665/387952))
+has no genomic coordinates sheet: its graded list gives each variant's genomic
+position(s) but not the reference and alternative bases. `who_catalogue_v3.py`
+converts Web Annex B into `data/who_v3/`:
+
+```bash
+pip install openpyxl   # only the converter needs it
+python who_catalogue_v3.py path/to/web-annex-b.xlsx
+```
+
+| File | Contents |
+|---|---|
+| `catalogue_master_file.txt` | Graded mutation list in the second-edition layout (`gene`, `mutation`, `Comment`, `Silent mutation`, statistics suffixed `_DATASET ALL` / `_DATASET WHO`), plus `Changes vs 2nd Edition` |
+| `genomic_positions.txt` | Every position the catalogue gives, one row per variant and position |
+| `genomic_coordinates.txt` | Reference and alternative bases: copied from the second-edition table where the variant is there (`source = who_2nd_edition`), otherwise derived from H37Rv (`source = derived`) |
+| `conversion_report.txt` | Counts, the check of the derivation and the variants left without bases |
+
+**Derived coordinates are not official WHO coordinates.** They are computed from
+the catalogue's c./n./p. notation and its own gene extents, left-aligned as in
+a VCF, and kept only when they touch a position the catalogue gives. Run on the
+28,791 variants the second edition also covers, every derived allele agrees with
+the second-edition rows. Protein-level insertions and deletions, `LoF`, gene
+deletions and RRDR are given positions only.
 
 ### DataLoader Class
 

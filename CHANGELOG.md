@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `who_catalogue_v3.py` converts the WHO catalogue, third edition (2026), into
+  `data/who_v3/`: the graded list in the second-edition layout, the
+  catalogue's genomic positions, and reference/alternative bases. The third
+  edition has no genomic coordinates sheet, so bases are copied from the
+  second edition where it has the variant and derived from H37Rv otherwise
+  (11,850 variants), checked against the 28,791 variants both editions share.
+  The app still reads the second edition.
+
 ## [1.5.2] - 2026-10-21
 
 ### Fixed
