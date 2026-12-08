@@ -29,19 +29,28 @@ CONFIDENCE_GRADES = (
     "5) Not assoc w R",
 )
 
+# The WHO catalogue, third edition (2026), as converted by who_catalogue_v3.py.
+CATALOGUE_DIRNAME = "who_v3"
+
 # Optional WHO catalogue metadata columns surfaced in the resistance table
 # (TASK-12). Keys are the column ids in the master file.
-RELAXED_THRESHOLDS_COLUMN = (
-    "Relaxed thresholds simulation "
-    "(BDQ_Rv0678, CFZ_Rv0678, INH_katG, DLM_ddn/fbiA/fbiB/fbiC/fgd1/Rv2983)"
-)
+CHANGES_COLUMN = "Changes vs 2nd Edition"
+SUPPLEMENTARY_COLUMN = "SUPPLEMENTARY GRADING CONSIDERATIONS"
+# fabG1 names of inhA promoter variants, carried over from the second edition.
+ALIAS_COLUMN = "Alias"
+
+# The catalogue files its rifampicin RRDR rule under a pseudo-gene "RRDR";
+# it is shown with rpoB, the gene the region belongs to.
+CATALOGUE_GENE_REMAP = {"RRDR": "rpoB"}
 
 # First-line drugs are listed before the rest in the Browse by Drug module.
 FIRST_LINE_DRUGS = ("Isoniazid", "Rifampicin", "Pyrazinamide", "Ethambutol")
 
-# The catalogue files some variants under a neighbouring gene and keeps their
-# other name in the Comment column: fabG1 and inhA share one promoter, so
-# fabG1_c.-15C>T is catalogued as inhA_c.-777C>T with "Alias fabG1_c.-15C>T".
+# The catalogue files some variants under a neighbouring gene and the second
+# edition kept their other name in the Comment column: fabG1 and inhA share
+# one promoter, so fabG1_c.-15C>T is catalogued as inhA_c.-777C>T with
+# "Alias fabG1_c.-15C>T". The third edition drops the note; the converter
+# carries it into the Alias column.
 # The trailing lookahead drops the full stop that ends the sentence without
 # cutting mutations such as "p.Leu203Leu".
 ALIAS_COMMENT_REGEX = re.compile(r"\bAlias\s+([A-Za-z0-9]+_\S+?)(?=[.,;]?(?:\s|$))")
@@ -136,8 +145,10 @@ class DataLoader:
     def __init__(self, data_dir: str = "data"):
         self.data_dir = data_dir
         self.gff3_path = os.path.join(data_dir, "h37rv.gff3")
-        self.catalogue_path = os.path.join(data_dir, "catalogue_master_file.txt")
-        self.genomic_coords_path = os.path.join(data_dir, "genomic_coordinates.txt")
+        self.catalogue_dir = os.path.join(data_dir, CATALOGUE_DIRNAME)
+        self.catalogue_path = os.path.join(self.catalogue_dir, "catalogue_master_file.txt")
+        self.genomic_coords_path = os.path.join(self.catalogue_dir, "genomic_coordinates.txt")
+        self.genomic_positions_path = os.path.join(self.catalogue_dir, "genomic_positions.txt")
         self.fasta_path = os.path.join(data_dir, "h37rv.fasta")
         self.fai_path = os.path.join(data_dir, "h37rv.fasta.fai")
 
@@ -385,19 +396,31 @@ class DataLoader:
         """Load catalogue master file."""
         if self.catalogue_df is None:
             catalogue = pd.read_csv(self.catalogue_path, sep='\t', dtype=str)
-            # The master file repeats the "CHANGES vs ver1" header; pandas
-            # disambiguates the second one and it carries unrelated numeric
-            # codes, so it is dropped to keep the schema unambiguous.
-            catalogue = catalogue.drop(
-                columns=[c for c in catalogue.columns if re.fullmatch(r"CHANGES vs ver1\.\d+", c)]
-            )
+            catalogue["gene"] = catalogue["gene"].replace(CATALOGUE_GENE_REMAP)
             self.catalogue_df = catalogue
         return self.catalogue_df
 
     def load_genomic_coordinates(self) -> pd.DataFrame:
-        """Load genomic coordinates file."""
+        """
+        Nucleotide changes of the catalogue variants.
+
+        The third edition gives positions but no bases. Bases come from the
+        second edition or are derived from H37Rv (the ``source`` column);
+        a variant with neither, such as a protein-level indel or a gene
+        deletion, is listed at each of its positions with no bases
+        (``source = catalogue_position``).
+        """
         if self.genomic_coords_df is None:
             coords = pd.read_csv(self.genomic_coords_path, sep='\t', dtype=str)
+            if os.path.isfile(self.genomic_positions_path):
+                positions = pd.read_csv(self.genomic_positions_path, sep='\t', dtype=str)
+                positions_only = positions[~positions["variant"].isin(set(coords["variant"]))]
+                coords = pd.concat([
+                    coords,
+                    positions_only[["variant", "chromosome", "position"]].assign(
+                        source="catalogue_position"
+                    ),
+                ], ignore_index=True)
             # Pre-split the gene prefix so per-gene lookups are a cheap
             # equality test rather than a string scan over 145k rows.
             coords["gene"] = coords["variant"].str.split("_", n=1).str[0]
@@ -448,20 +471,23 @@ class DataLoader:
         """
         Catalogue variants that carry an alias in another gene, in genomic order.
 
-        Read from the "Alias ..." notes of the Comment column, so the list
+        Read from the catalogue's Alias column, or from the "Alias ..." notes
+        of the Comment column of a second-edition master file, so the list
         follows the catalogue rather than a hand-maintained table.
         """
         if self._variant_aliases is not None:
             return self._variant_aliases
 
         catalogue = self.load_catalogue()
-        if "Comment" not in catalogue.columns:
+        if ALIAS_COLUMN in catalogue.columns:
+            alias = catalogue[ALIAS_COLUMN].where(catalogue[ALIAS_COLUMN].fillna("").str.strip() != "")
+        elif "Comment" in catalogue.columns:
+            alias = catalogue["Comment"].str.extract(ALIAS_COMMENT_REGEX, expand=False)
+        else:
             self._variant_aliases = []
             return self._variant_aliases
 
-        rows = catalogue.assign(
-            alias=catalogue["Comment"].str.extract(ALIAS_COMMENT_REGEX, expand=False)
-        ).dropna(subset=["alias", "variant"])
+        rows = catalogue.assign(alias=alias).dropna(subset=["alias", "variant"])
 
         found = []
         for (alias, variant), group in rows.groupby(["alias", "variant"], sort=False):

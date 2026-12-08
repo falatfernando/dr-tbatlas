@@ -6,7 +6,8 @@ DR-TBAtlas is a web-based genomic explorer for *Mycobacterium tuberculosis*, des
 ## References
 
 - **JBrowse 2**: Diesh et al, 2023. JBrowse 2: a modular genome browser with views of synteny and structural variation. *Genome Biology* 24:74. [https://doi.org/10.1186/s13059-023-02914-z](https://doi.org/10.1186/s13059-023-02914-z)
-- **WHO Mutation Catalogue (2023)**: WHO catalogue of mutations in *Mycobacterium tuberculosis* complex and their association with drug resistance, second edition. [Publication](https://www.who.int/publications/i/item/9789240082410) | [GitHub Repository](https://github.com/GTB-tbsequencing/mutation-catalogue-2023/tree/main)
+- **WHO Mutation Catalogue (2026)**: Catalogue of mutations in *Mycobacterium tuberculosis* complex and their association with drug resistance, third edition. Geneva: World Health Organization; 2026. ISBN 978-92-4-012465-3. [Publication](https://www.who.int/publications/i/item/9789240124653)
+- **WHO Mutation Catalogue (2023)**: second edition, source of the reference/alternative bases of the variants it shares with the third edition. [Publication](https://www.who.int/publications/i/item/9789240082410) | [GitHub Repository](https://github.com/GTB-tbsequencing/mutation-catalogue-2023/tree/main)
 
 ## Features
 
@@ -24,12 +25,12 @@ DR-TBAtlas is a web-based genomic explorer for *Mycobacterium tuberculosis*, des
   - Focus presets (gene, ±500 bp to ±50 kb, selected mutation) and track toggles above the browser; selecting a mutation in any table zooms the browser to its codon
   - Search from the browser's own location box by gene name, locus tag, product word or catalogue variant (`katG_p.Ser315Thr`)
   - JBrowse's built-in tools: track selector, motif search, SVG export, horizontal flip and region sequence retrieval
-- **Drug Resistance Profiles**: The full WHO catalogue schema — mutation, tier, final confidence grading, effect, comment, `CHANGES vs ver1`, relaxed-thresholds simulation and silent-mutation flag, with a column-visibility control
+- **Drug Resistance Profiles**: The WHO catalogue, third edition (2026) — mutation, tier, final confidence grading, effect, comment, change vs the 2nd edition, grading basis (the WHO rule or evidence behind the final grading) and silent-mutation flag, with a column-visibility control. The rifampicin RRDR rule is listed with rpoB
 - **Mutation Filters**: A labelled filter panel above the resistance tables:
   - Free-text mutation search in one- or three-letter notation (`S450L` or `Ser450Leu`), by position (`450`) or with several terms at once
-  - Drop-down lists for drug, confidence grading (with quick picks), effect, mutation type, change vs catalogue v1 and gene tier, each listing only the values present for the gene, with counts
+  - Drop-down lists for drug, confidence grading (with quick picks), effect, mutation type, change vs the 2nd edition and gene tier, each listing only the values present for the gene, with counts
   - A codon/nucleotide position range, e.g. the rpoB RRDR (codons 426–452)
-  - Switches for WHO comments, the relaxed-thresholds simulation and silent mutations
+  - Switches for WHO comments, gradings set by a WHO rule or extra evidence, and silent mutations
   - Coordinates table filters by variant, genomic position and change type, optionally linked to the resistance filters
 - **Coordinate Calculator**: Automatically convert between:
   - Genomic coordinates (absolute position on chromosome)
@@ -38,7 +39,7 @@ DR-TBAtlas is a web-based genomic explorer for *Mycobacterium tuberculosis*, des
 - **Sequence Retrieval**: Coding sequence, protein translation, and adjustable upstream/downstream flanks (default ±500 bp), with copy-to-clipboard
 - **Browse by Drug**: Start from a drug name and jump to any of its catalogue genes
 - **Catalogue Summary**: Per-gene and per-drug counts by tier, confidence grading and loss of function, with aggregate totals
-- **Drill-down Details**: Explore all nucleotide changes for each mutation, including multi-kilobase indel alleles
+- **Drill-down Details**: Explore all nucleotide changes for each mutation, including multi-kilobase indel alleles. Each change says where its bases come from: the 2023 catalogue, derived from H37Rv, or none (the 2026 catalogue gives only a position, e.g. protein-level indels and gene deletions)
 
 ## Desktop App (no command line)
 
@@ -199,16 +200,16 @@ dr-tbatlas/
     ├── tracks/                # Generated at start-up: genome browser tracks and search index
     ├── h37rv.fasta            # Reference sequence
     ├── h37rv.fasta.fai        # FASTA index
-    ├── catalogue_master_file.txt  # Drug resistance catalogue (second edition)
-    ├── genomic_coordinates.txt    # Mutation coordinates (second edition)
-    └── who_v3/                    # Third edition, made by who_catalogue_v3.py (not yet used by the app)
+    ├── catalogue_master_file.txt  # Second edition: input to who_catalogue_v3.py (aliases)
+    ├── genomic_coordinates.txt    # Second edition: input to who_catalogue_v3.py (bases)
+    └── who_v3/                    # Third edition, made by who_catalogue_v3.py: read by the app
 ```
 
 ## Data Sources
 
 - **H37Rv Reference Genome**: NC_000962.3
 - **GFF3 Annotation**: RefSeq annotations via NCBI
-- **Drug Resistance Catalogue**: [WHO Catalogue (2023) second edition](https://www.who.int/publications/i/item/9789240082410) for *M. tuberculosis* drug resistance.
+- **Drug Resistance Catalogue**: [WHO Catalogue (2026) third edition](https://www.who.int/publications/i/item/9789240124653) for *M. tuberculosis* drug resistance, with bases from the [second edition (2023)](https://www.who.int/publications/i/item/9789240082410) where it has the variant.
 
 ### WHO catalogue, third edition
 

@@ -14,7 +14,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   edition has no genomic coordinates sheet, so bases are copied from the
   second edition where it has the variant and derived from H37Rv otherwise
   (11,850 variants), checked against the 28,791 variants both editions share.
-  The app still reads the second edition.
+
+### Changed
+- **The app now uses the WHO catalogue, third edition (2026)**: 64,710 graded
+  drug/variant rows, now including cycloserine and pretomanid. The reference
+  list and footer cite it. The desktop app bundles the third edition only.
+- The resistance table's "CHANGES vs ver1" column is now "Changes vs 2nd
+  ed.", and its filter lists the third edition's changes
+  ("New 2) Assoc w R - Interim", "Up from 3) Uncertain significance to ...").
+- The relaxed-thresholds column and filter are gone: the third edition has no
+  such simulation. A "Grading basis" column shows the WHO rule or evidence
+  behind a final grading (`Rule: LoF`, `Evidence: WHO-endorsed gDST assay`),
+  with a matching filter switch.
+- The rifampicin RRDR rule, which the catalogue files under a pseudo-gene
+  "RRDR", is listed with rpoB.
+- Each row of the Genomic Coordinates table says where its bases come from
+  (WHO 2nd edition, derived from H37Rv, or none). Variants with no bases,
+  such as protein-level indels and gene deletions, are listed at each
+  position the catalogue gives, as "Position only".
+- The fabG1 aliases of inhA promoter variants (#5), which the third edition
+  no longer notes, are carried over from the second edition.
+- Genome browser tracks are rebuilt on the next start.
 
 ## [1.5.2] - 2026-10-21
 

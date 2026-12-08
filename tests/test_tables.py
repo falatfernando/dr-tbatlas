@@ -10,7 +10,7 @@ import pytest
 
 import tables
 from coordinate_calculator import CoordinateCalculator
-from data_utils import DataLoader, RELAXED_THRESHOLDS_COLUMN
+from data_utils import SUPPLEMENTARY_COLUMN, DataLoader
 
 DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'data'))
 
@@ -33,7 +33,7 @@ def calculator(loader):
 def test_all_who_metadata_columns_are_offered():
     names = [column["name"] for column in tables.build_resistance_columns()]
     for expected in ["Mutation", "Tier", "Confidence", "Effect", "Comment",
-                     "CHANGES vs ver1", "Relaxed thresholds", "Silent mutation"]:
+                     "Changes vs 2nd ed.", "Grading basis", "Silent mutation"]:
         assert expected in names
 
 
@@ -52,11 +52,11 @@ def test_resistance_data_is_flattened_onto_stable_column_ids(loader):
     assert "variant" in prepared.columns
 
     # The long WHO header is reachable through a short id.
-    source = rows.set_index("mutation")[RELAXED_THRESHOLDS_COLUMN].dropna()
-    if len(source) > 0:
-        mutation = source.index[0]
-        value = prepared.loc[prepared["mutation"] == mutation, "relaxed_thresholds"].iloc[0]
-        assert value == source.iloc[0]
+    source = rows.set_index("mutation")[SUPPLEMENTARY_COLUMN].dropna()
+    assert len(source) > 0
+    mutation = source.index[0]
+    value = prepared.loc[prepared["mutation"] == mutation, "supplementary"].iloc[0]
+    assert value == source.iloc[0]
 
 
 def test_silent_mutation_flag_is_rendered_as_yes_or_blank(loader):
@@ -75,7 +75,7 @@ def test_comment_and_version_changes_are_flagged_in_red():
     """TASK-12.3: remarks and version changes get their own styling."""
     styles = json.dumps(tables.resistance_style_conditional())
     assert "comment" in styles and "#B42318" in styles
-    assert "changes_vs_ver1" in styles
+    assert '\"column_id\": \"changes\"' in styles
 
 
 def test_selected_mutation_is_highlighted_in_either_notation():
@@ -185,3 +185,18 @@ def test_summary_tables_carry_a_totals_row(loader):
 def test_summary_view_builds(loader):
     view = tables.catalogue_summary_view(loader)
     assert view is not None
+
+
+# ----------------------------------------------------------------------
+# WHO catalogue, third edition: where the bases come from
+# ----------------------------------------------------------------------
+def test_coordinate_rows_say_where_their_bases_come_from(loader, calculator):
+    gene = loader.get_gene_info("katG")
+    rows = loader.search_mutations_by_gene("katG")
+    display = tables.prepare_coordinates_data(rows, gene, calculator)
+    labels = set(display["bases_source"])
+    assert {"WHO 2nd edition", "Derived from H37Rv", "None (position only)"} <= labels
+
+    position_only = display[display["variant"] == "katG_deletion"]
+    assert set(position_only["Change"]) == {"Position only"}
+    assert set(position_only["change_kind"]) == {"Position only"}

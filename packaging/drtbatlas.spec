@@ -17,12 +17,19 @@ ROOT = os.path.dirname(SPECPATH)
 APP_NAME = "DR-TBAtlas"
 
 # Generated at runtime into the user's cache (see launcher.py), never bundled.
-DATA_EXCLUDES = {"tracks", "h37rv.prokaryote.gff3"}
+# The second-edition catalogue files are inputs to who_catalogue_v3.py only;
+# the app reads the third edition from data/who_v3.
+DATA_EXCLUDES = {"tracks", "h37rv.prokaryote.gff3",
+                 "catalogue_master_file.txt", "genomic_coordinates.txt"}
 
 datas = [(os.path.join(ROOT, "assets"), "assets")]
 for name in sorted(os.listdir(os.path.join(ROOT, "data"))):
     if name not in DATA_EXCLUDES and not name.startswith("."):
-        datas.append((os.path.join(ROOT, "data", name), "data"))
+        # A folder's contents are copied into the destination, so it keeps
+        # its own name there (data/who_v3), not data.
+        source = os.path.join(ROOT, "data", name)
+        destination = os.path.join("data", name) if os.path.isdir(source) else "data"
+        datas.append((source, destination))
 
 # Dash serves the JavaScript and CSS shipped inside these packages.
 for package in ("dash", "dash_bootstrap_components", "dash_jbrowse"):

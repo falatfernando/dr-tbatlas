@@ -57,11 +57,21 @@ CITATION_BIBTEX = f"""@software{{falat_drtbatlas,
 
 REFERENCES = [
     {
+        "label": "WHO mutation catalogue (3rd edition, 2026)",
+        "text": (
+            "World Health Organization. Catalogue of mutations in Mycobacterium "
+            "tuberculosis complex and their association with drug resistance, "
+            "third edition. Geneva: WHO; 2026. ISBN 978-92-4-012465-3."
+        ),
+        "url": "https://www.who.int/publications/i/item/9789240124653",
+    },
+    {
         "label": "WHO mutation catalogue (2nd edition, 2023)",
         "text": (
             "World Health Organization. Catalogue of mutations in Mycobacterium "
             "tuberculosis complex and their association with drug resistance, "
-            "second edition. Geneva: WHO; 2023."
+            "second edition. Geneva: WHO; 2023. Source of the reference and "
+            "alternative bases of variants it shares with the third edition."
         ),
         "url": "https://www.who.int/publications/i/item/9789240082410",
     },
@@ -745,7 +755,7 @@ def footer(app) -> html.Footer:
             html.Strong("Data sources: "),
             "H37Rv reference genome (NC_000962.3); WHO Catalogue of mutations in ",
             html.I("Mycobacterium tuberculosis"),
-            " complex and their association with drug resistance, 2nd edition. "
+            " complex and their association with drug resistance, 3rd edition (2026). "
             "Visualization powered by JBrowse 2.",
         ], className="text-center small mb-0 text-muted"),
     ], className="footer")

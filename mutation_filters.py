@@ -84,11 +84,11 @@ EFFECT_LABELS = {
 
 FLAG_LABELS = {
     "comment": "Has a WHO comment",
-    "relaxed": "Flagged in the relaxed-thresholds simulation",
+    "graded_by_rule": "Graded by a WHO rule or extra evidence",
     "hide_silent": "Hide silent mutations",
 }
 
-CHANGE_KINDS = ("SNV", "Insertion", "Deletion", "MNV")
+CHANGE_KINDS = ("SNV", "Insertion", "Deletion", "MNV", "Position only")
 
 QUERY_PLACEHOLDER = "e.g. S450L, Ser450Leu, 450, c.-15C>T, fs"
 
@@ -224,7 +224,7 @@ def filter_resistance(prepared: pd.DataFrame, filters: Dict) -> pd.DataFrame:
     mask = query_mask(prepared["mutation"], filters.get("query"))
 
     for field, column in (("grades", "confidence"), ("effects", "effect"),
-                          ("changes", "changes_vs_ver1")):
+                          ("changes", "changes")):
         if filters.get(field):
             mask &= prepared[column].isin(filters[field])
 
@@ -247,8 +247,8 @@ def filter_resistance(prepared: pd.DataFrame, filters: Dict) -> pd.DataFrame:
     flags = set(filters.get("flags") or [])
     if "comment" in flags:
         mask &= prepared["comment"].astype(str).str.strip() != ""
-    if "relaxed" in flags:
-        mask &= prepared["relaxed_thresholds"].astype(str).str.strip() != ""
+    if "graded_by_rule" in flags:
+        mask &= prepared["supplementary"].astype(str).str.strip() != ""
     if "hide_silent" in flags:
         mask &= prepared["silent_mutation"] != "Yes"
 
@@ -284,7 +284,7 @@ def resistance_filter_options(prepared_by_drug: Dict[str, pd.DataFrame]) -> Dict
     """Options for each drop-down, drawn from the active gene's catalogue rows."""
     frames = [frame.assign(drug=drug) for drug, frame in prepared_by_drug.items()]
     rows = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(
-        columns=["drug", "mutation", "confidence", "effect", "tier", "changes_vs_ver1"]
+        columns=["drug", "mutation", "confidence", "effect", "tier", "changes"]
     )
 
     effects = rows["effect"]
@@ -300,7 +300,7 @@ def resistance_filter_options(prepared_by_drug: Dict[str, pd.DataFrame]) -> Dict
             {t: f"Tier {t}" for t in rows["tier"].astype(str).unique()},
             order=sorted(rows["tier"].astype(str).unique()),
         ),
-        "changes": _counted_options(rows["changes_vs_ver1"]),
+        "changes": _counted_options(rows["changes"]),
         "flags": _flag_options(rows),
     }
 
@@ -318,7 +318,7 @@ def _flag_options(rows: pd.DataFrame) -> List[Dict]:
 
     counts = {
         "comment": present("comment"),
-        "relaxed": present("relaxed_thresholds"),
+        "graded_by_rule": present("supplementary"),
         "hide_silent": present("silent_mutation"),
     }
     return [
@@ -410,7 +410,7 @@ def resistance_filter_panel(prepared_by_drug: Dict[str, pd.DataFrame]) -> html.D
                     "Mutation type", _dropdown("levels", options["levels"], "Any type")
                 ), lg=4, md=6),
                 dbc.Col(_labelled(
-                    "Change vs catalogue v1",
+                    "Change vs 2nd edition",
                     _dropdown("changes", options["changes"], "Any change")
                 ), lg=4, md=6),
                 dbc.Col(_labelled(
@@ -500,8 +500,10 @@ def no_matches_alert() -> html.Div:
 # Genomic Coordinates
 # ----------------------------------------------------------------------
 def change_kind(reference: str, alternative: str) -> str:
-    """SNV, insertion, deletion or MNV, from the allele lengths."""
+    """SNV, insertion, deletion, MNV or position only, from the allele lengths."""
     ref_len, alt_len = len(reference or ""), len(alternative or "")
+    if ref_len == alt_len == 0:
+        return "Position only"
     if ref_len == alt_len == 1:
         return "SNV"
     if ref_len > alt_len:

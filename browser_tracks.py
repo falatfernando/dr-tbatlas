@@ -35,7 +35,7 @@ ASSEMBLY_NAME = "H37Rv NC_000962.3"
 TRACKS_DIRNAME = "tracks"
 # Bump when the content of the generated files changes, so existing
 # installations rebuild them on the next start.
-TRACKS_FORMAT_VERSION = 2
+TRACKS_FORMAT_VERSION = 3
 DATA_URL = "/data"
 
 MYCOBROWSER_GENE_URL = "https://mycobrowser.epfl.ch/genes/{locus_tag}"
@@ -217,7 +217,8 @@ class BrowserTracks:
     @property
     def _catalogue_sources(self) -> List[str]:
         loader = self.data_loader
-        return [loader.catalogue_path, loader.genomic_coords_path, loader.gff3_path]
+        return [loader.catalogue_path, loader.genomic_coords_path,
+                loader.genomic_positions_path, loader.gff3_path]
 
     # ------------------------------------------------------------------
     # Build
@@ -304,11 +305,11 @@ class BrowserTracks:
         coords["position"] = coords["position"].astype(int)
         ref = coords["reference_nucleotide"].fillna("")
         coords["end"] = coords["position"] + ref.str.len().clip(lower=1) - 1
-        coords["change"] = (
-            coords["position"].astype(str) + " "
-            + ref.map(_shorten_allele) + ">"
-            + coords["alternative_nucleotide"].fillna("").map(_shorten_allele)
-        )
+        alt = coords["alternative_nucleotide"].fillna("")
+        # Variants the catalogue gives only positions for have no bases.
+        coords["change"] = coords["position"].astype(str) + (
+            " " + ref.map(_shorten_allele) + ">" + alt.map(_shorten_allele)
+        ).where((ref != "") | (alt != ""), " (position only)")
 
         spans = coords.groupby("variant").agg(
             chromosome=("chromosome", "first"),
@@ -372,7 +373,7 @@ class BrowserTracks:
             out.write("##gff-version 3\n")
             for row in variants.itertuples(index=False):
                 out.write(_gff_line(
-                    row.chromosome, "WHO_catalogue_v2", "sequence_alteration",
+                    row.chromosome, "WHO_catalogue_v3", "sequence_alteration",
                     row.start, row.end, row.strand, self._variant_attributes(row),
                 ))
 
@@ -384,7 +385,7 @@ class BrowserTracks:
                 if not any(d == drug and g in ("1", "2") for d, _, g in row.drugs):
                     continue
                 out.write(_gff_line(
-                    row.chromosome, "WHO_catalogue_v2", "sequence_alteration",
+                    row.chromosome, "WHO_catalogue_v3", "sequence_alteration",
                     row.start, row.end, row.strand, self._variant_attributes(row, drug),
                 ))
 
@@ -461,7 +462,7 @@ class BrowserTracks:
                 if entry is None:
                     continue
                 out.write(_gff_line(
-                    gene.chromosome, "WHO_catalogue_v2", "gene", gene.start, gene.end,
+                    gene.chromosome, "WHO_catalogue_v3", "gene", gene.start, gene.end,
                     gene.strand, self._gene_attributes(gene, entry),
                 ))
 

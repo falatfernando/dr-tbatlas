@@ -247,3 +247,33 @@ def test_translation_length_matches_the_reported_protein_length(loader):
 
 def test_translation_is_none_for_non_coding_genes(loader):
     assert loader.translate_gene(loader.get_gene_info("rrs")) is None
+
+
+# ----------------------------------------------------------------------
+# WHO catalogue, third edition
+# ----------------------------------------------------------------------
+def test_the_third_edition_is_loaded(loader):
+    catalogue = loader.load_catalogue()
+    assert loader.catalogue_path.endswith(os.path.join("who_v3", "catalogue_master_file.txt"))
+    assert "Changes vs 2nd Edition" in catalogue.columns
+    assert "Cycloserine" in set(catalogue["drug"])
+
+
+def test_rrdr_rule_is_listed_with_rpob(loader):
+    rows = loader.get_drug_resistance_info("rpoB")
+    rrdr = rows[rows["variant"] == "RRDR"]
+    assert list(rrdr["drug"]) == ["Rifampicin"]
+    assert loader.resolve_catalogue_gene("RRDR") is None
+
+
+def test_variants_without_bases_are_listed_at_their_positions(loader):
+    coordinates = loader.get_variant_coordinates("katG_deletion")
+    assert len(coordinates) == 273
+    assert set(coordinates["source"]) == {"catalogue_position"}
+    assert coordinates["reference_nucleotide"].isna().all()
+
+
+def test_variants_with_bases_get_no_position_only_rows(loader):
+    coordinates = loader.get_variant_coordinates("Rv0678_p.Asp47dup")
+    assert list(coordinates["source"]) == ["who_2nd_edition"]
+    assert list(coordinates["alternative_nucleotide"]) == ["GTGA"]

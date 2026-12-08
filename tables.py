@@ -12,7 +12,7 @@ import pandas as pd
 from dash import dash_table, dcc, html
 import dash_bootstrap_components as dbc
 
-from data_utils import CONFIDENCE_GRADES, RELAXED_THRESHOLDS_COLUMN, GeneInfo
+from data_utils import CHANGES_COLUMN, CONFIDENCE_GRADES, SUPPLEMENTARY_COLUMN, GeneInfo
 from mutation_filters import change_kind
 
 # Longest sequence rendered inline in a table cell before truncation.
@@ -39,8 +39,8 @@ RESISTANCE_COLUMNS: List[Dict] = [
     {"key": "confidence", "name": "Confidence", "source": "FINAL CONFIDENCE GRADING", "required": True},
     {"key": "effect", "name": "Effect", "source": "effect"},
     {"key": "comment", "name": "Comment", "source": "Comment"},
-    {"key": "changes_vs_ver1", "name": "CHANGES vs ver1", "source": "CHANGES vs ver1"},
-    {"key": "relaxed_thresholds", "name": "Relaxed thresholds", "source": RELAXED_THRESHOLDS_COLUMN},
+    {"key": "changes", "name": "Changes vs 2nd ed.", "source": CHANGES_COLUMN},
+    {"key": "supplementary", "name": "Grading basis", "source": SUPPLEMENTARY_COLUMN},
     {"key": "silent_mutation", "name": "Silent mutation", "source": "Silent mutation"},
 ]
 
@@ -52,8 +52,8 @@ _COLUMN_TOOLTIPS = {
     "effect": "Predicted molecular consequence of the variant.",
     "confidence": "WHO final confidence grading for the drug/mutation pair.",
     "comment": "WHO remarks qualifying how the grading should be interpreted.",
-    "changes_vs_ver1": "How this entry changed relative to catalogue version 1.",
-    "relaxed_thresholds": RELAXED_THRESHOLDS_COLUMN,
+    "changes": "How this entry changed relative to the second edition (2023).",
+    "supplementary": "Rule or evidence WHO applied to reach the final grading, if any.",
     "silent_mutation": "Flagged by WHO as a silent (synonymous) mutation.",
 }
 
@@ -165,15 +165,11 @@ def resistance_style_conditional(selected_mutation: Optional[str] = None) -> Lis
         },
         {
             "if": {
-                "column_id": "changes_vs_ver1",
-                "filter_query": '{changes_vs_ver1} ne "" && {changes_vs_ver1} ne "No change"',
+                "column_id": "changes",
+                "filter_query": '{changes} ne "" && {changes} ne "No change"',
             },
             "color": "#B42318",
             "fontWeight": "600",
-        },
-        {
-            "if": {"column_id": "relaxed_thresholds", "filter_query": '{relaxed_thresholds} ne ""'},
-            "color": "#B54708",
         },
         {
             "if": {"column_id": "confidence", "filter_query": '{confidence} contains "1) Assoc w R"'},
@@ -239,7 +235,7 @@ def create_drug_detail_table(
             {"if": {"column_id": "tier"}, "width": "60px", "textAlign": "center"},
             {"if": {"column_id": "silent_mutation"}, "width": "90px", "textAlign": "center"},
             {"if": {"column_id": "comment"}, "minWidth": "200px"},
-            {"if": {"column_id": "relaxed_thresholds"}, "minWidth": "180px"},
+            {"if": {"column_id": "supplementary"}, "minWidth": "180px"},
         ],
         tooltip_header={
             column["key"]: _COLUMN_TOOLTIPS[column["key"]]
@@ -323,12 +319,25 @@ def prepare_coordinates_data(
     display["change_kind"] = [
         change_kind(ref, alt) for ref, alt in zip(reference, alternative)
     ]
+    source = display["source"] if "source" in display.columns else pd.Series("", index=display.index)
+    display["bases_source"] = source.fillna("").map(lambda value: BASES_SOURCE_LABELS.get(value, value))
     return display
+
+
+# Where the reference/alternative bases of a coordinate row come from: the
+# third edition gives positions only (see who_catalogue_v3.py).
+BASES_SOURCE_LABELS = {
+    "who_2nd_edition": "WHO 2nd edition",
+    "derived": "Derived from H37Rv",
+    "catalogue_position": "None (position only)",
+}
 
 
 def _describe_change(reference: str, alternative: str) -> str:
     """Compact human-readable description of an allele change."""
     ref_len, alt_len = len(reference), len(alternative)
+    if ref_len == alt_len == 0:
+        return "Position only"
     if ref_len == alt_len == 1:
         return "SNV"
     if ref_len > alt_len:
@@ -388,6 +397,7 @@ def create_genomic_coords_table(
         {"name": "Alt", "id": "alt_display"},
         {"name": "Change", "id": "Change"},
         {"name": "Gene Relative", "id": "Gene Relative"},
+        {"name": "Bases", "id": "bases_source"},
     ]
 
     table = dash_table.DataTable(
@@ -410,6 +420,12 @@ def create_genomic_coords_table(
             {"if": {"column_id": "Change"}, "minWidth": "130px"},
         ],
         tooltip_data=coordinates_tooltips(display),
+        tooltip_header={"bases_source": (
+            "Where the Ref/Alt bases come from. The 2026 catalogue gives positions "
+            "only: bases are taken from the 2023 catalogue or derived from H37Rv "
+            "and checked against the catalogue position. Derived bases are not "
+            "official WHO coordinates."
+        )},
         tooltip_delay=200,
         tooltip_duration=None,
         css=_SELECTABLE_CSS,

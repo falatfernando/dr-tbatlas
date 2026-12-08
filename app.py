@@ -19,7 +19,7 @@ import mutation_filters as mf
 import search_utils
 import tables
 from coordinate_calculator import CoordinateCalculator
-from data_utils import DataLoader, GeneInfo
+from data_utils import CHANGES_COLUMN, DataLoader, GeneInfo
 
 # Get absolute path for data directory
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
@@ -594,6 +594,14 @@ def _analysis_placeholder() -> html.Div:
 # ----------------------------------------------------------------------
 # Shared selection state
 # ----------------------------------------------------------------------
+def _allele_or_none(value) -> Optional[str]:
+    """An allele from a coordinates row; empty or missing becomes None."""
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return None
+    text = str(value).strip()
+    return text or None
+
+
 def _build_selection(
     variant: Optional[str],
     mutation: Optional[str],
@@ -626,8 +634,9 @@ def _build_selection(
             selection["position"] = (
                 int(first["position"]) if str(first["position"]).isdigit() else None
             )
-            selection["reference"] = first.get("reference_nucleotide")
-            selection["alternative"] = first.get("alternative_nucleotide")
+            # Variants the catalogue gives only positions for have no bases.
+            selection["reference"] = _allele_or_none(first.get("reference_nucleotide"))
+            selection["alternative"] = _allele_or_none(first.get("alternative_nucleotide"))
             selection["resolved_from_catalogue"] = True
 
     return selection
@@ -661,8 +670,8 @@ def select_from_coordinates(active_cells, viewport_datas, gene_data):
         mutation=mutation,
         gene_data=gene_data,
         position=int(position) if str(position).isdigit() else None,
-        reference=row.get("reference_nucleotide"),
-        alternative=row.get("alternative_nucleotide"),
+        reference=_allele_or_none(row.get("reference_nucleotide")),
+        alternative=_allele_or_none(row.get("alternative_nucleotide")),
     )
 
 
@@ -1235,7 +1244,7 @@ def _resistance_summary(resistance_df: pd.DataFrame) -> html.Div:
     for _, entry in resistance_df.iterrows():
         grading = str(entry.get("FINAL CONFIDENCE GRADING", "") or "N/A")
         comment = entry.get("Comment")
-        changes = entry.get("CHANGES vs ver1")
+        changes = entry.get(CHANGES_COLUMN)
 
         rows.append(html.Div([
             dbc.Row([

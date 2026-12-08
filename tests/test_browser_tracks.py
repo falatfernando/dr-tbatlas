@@ -251,3 +251,10 @@ def test_focus_location(loader):
     assert genome_view.focus_location(gene, genome_view.FOCUS_MUTATION, {}) == (
         genome_view.focus_location(gene, genome_view.FOCUS_GENE)
     )
+
+
+def test_position_only_variant_is_drawn_without_bases(tracks):
+    variants = tracks.variant_features()
+    deletion = variants[variants["variant"] == "katG_deletion"].iloc[0]
+    assert all(change.endswith("(position only)") for change in deletion["changes"])
+    assert deletion["start"] < deletion["end"]
