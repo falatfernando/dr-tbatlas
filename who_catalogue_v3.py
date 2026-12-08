@@ -17,7 +17,9 @@ bases. The converter writes:
     names the second-edition master file used where a column carries over
     (``gene``, ``mutation``, ``Comment``, ``Silent mutation``) and the
     statistics columns suffixed by dataset (``Sens_DATASET ALL``,
-    ``Sens_DATASET WHO``) as before.
+    ``Sens_DATASET WHO``) as before. An ``Alias`` column carries over the
+    second edition's "Alias ..." notes (the fabG1 names of inhA promoter
+    variants), which the third edition no longer has.
 
 ``genomic_positions.txt``
     variant, chromosome, position: every position the catalogue gives, one
@@ -61,6 +63,12 @@ COLUMN_RENAMES = {
 DROPPED_COLUMNS = ("Changes vs 2nd Ed. (icon)",)
 
 SILENT_RULE = "Rule: Silent mutation"
+
+# The second edition named some variants after a second gene in its Comment
+# column ("Alias fabG1_c.-15C>T" on inhA_c.-777C>T); the third edition drops
+# these notes, so they are carried over into an "Alias" column.
+ALIAS_COLUMN = "Alias"
+ALIAS_COMMENT_REGEX = re.compile(r"\bAlias\s+([A-Za-z0-9]+_\S+?)(?=[.,;]?(?:\s|$))")
 
 THREE_TO_ONE = {
     "Ala": "A", "Arg": "R", "Asn": "N", "Asp": "D", "Cys": "C", "Gln": "Q",
@@ -450,6 +458,25 @@ def normalise_catalogue(raw: pd.DataFrame) -> pd.DataFrame:
     return catalogue.reset_index(drop=True)
 
 
+def carry_aliases(catalogue: pd.DataFrame, second_catalogue: Optional[pd.DataFrame]) -> pd.DataFrame:
+    """
+    Add the second edition's variant aliases as an "Alias" column.
+
+    An alias is a name of the same change in another gene, so it holds for
+    every variant both editions list.
+    """
+    catalogue = catalogue.copy()
+    aliases: Dict[str, str] = {}
+    if second_catalogue is not None and "Comment" in second_catalogue.columns:
+        found = second_catalogue["Comment"].fillna("").str.extract(ALIAS_COMMENT_REGEX, expand=False)
+        for variant, alias in zip(second_catalogue["variant"], found):
+            if isinstance(alias, str):
+                aliases.setdefault(variant, alias)
+    position = catalogue.columns.get_loc("Comment") + 1 if "Comment" in catalogue.columns else len(catalogue.columns)
+    catalogue.insert(position, ALIAS_COLUMN, catalogue["variant"].map(aliases).fillna(""))
+    return catalogue
+
+
 def genomic_positions(
     catalogue: pd.DataFrame, coordinates: Optional[pd.DataFrame] = None
 ) -> pd.DataFrame:
@@ -629,6 +656,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"Reading {args.workbook}")
     raw = pd.read_excel(args.workbook, sheet_name=GRADED_SHEET, header=None, dtype=object)
     catalogue = normalise_catalogue(raw)
+    second_catalogue_path = os.path.join(args.data_dir, "catalogue_master_file.txt")
+    if os.path.isfile(second_catalogue_path):
+        catalogue = carry_aliases(
+            catalogue,
+            pd.read_csv(second_catalogue_path, sep="\t", dtype=str, usecols=["variant", "Comment"]),
+        )
     who_genes = pd.read_excel(args.workbook, sheet_name=GENE_SHEET)
 
     genome = read_fasta(os.path.join(args.data_dir, "h37rv.fasta"))

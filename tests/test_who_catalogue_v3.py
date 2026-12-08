@@ -198,3 +198,20 @@ def test_positions_come_from_the_catalogue_then_the_alleles():
         ("atpE_p.Asp28Ala", v3.CHROMOSOME, 1461128, "alleles"),
         ("atpE_p.Asp28Ala", v3.CHROMOSOME, 1461129, "alleles"),
     ]
+
+
+def test_aliases_are_carried_over_from_the_second_edition():
+    catalogue = pd.DataFrame({
+        "variant": ["inhA_c.-777C>T", "inhA_c.-154G>A", "katG_p.Ser315Thr"],
+        "Comment": ["", "", "High-level resistance"],
+        "Changes vs 2nd Edition": ["No change"] * 3,
+    })
+    second = pd.DataFrame({
+        "variant": ["inhA_c.-777C>T", "inhA_c.-777C>T", "inhA_c.-154G>A"],
+        "Comment": ["Alias fabG1_c.-15C>T",
+                    "Alias fabG1_c.-15C>T. Low-level resistance (multiple, ...)",
+                    "Alias fabG1_p.Leu203Leu. Low-level resistance"],
+    })
+    carried = v3.carry_aliases(catalogue, second)
+    assert list(carried.columns) == ["variant", "Comment", "Alias", "Changes vs 2nd Edition"]
+    assert list(carried["Alias"]) == ["fabG1_c.-15C>T", "fabG1_p.Leu203Leu", ""]
